@@ -14,6 +14,7 @@ export default function App() {
   const actions = useJsonActions()
   const activeTabId = useWorkspace((state) => state.activeTabId)
   const splitTabId = useWorkspace((state) => state.splitTabId)
+  const year = new Date().getFullYear()
 
   useKeyboardShortcuts({ format: actions.format, clear: actions.clear })
 
@@ -42,6 +43,8 @@ export default function App() {
       </main>
 
       <footer className="flex h-7 shrink-0 items-center justify-center gap-1 border-t border-surface0 bg-crust/60 text-[10px] text-overlay1">
+        <span>© {year}</span>
+        <span aria-hidden="true">·</span>
         Hecho por{' '}
         <a
           href="https://ptrianda.com"
