@@ -41,6 +41,18 @@ export default function App() {
         )}
       </main>
 
+      <footer className="flex h-7 shrink-0 items-center justify-center gap-1 border-t border-surface0 bg-crust/60 text-[10px] text-overlay1">
+        Hecho por{' '}
+        <a
+          href="https://ptrianda.com"
+          rel="noreferrer"
+          className="font-medium text-subtext transition-colors hover:text-mauve"
+        >
+          ptrianda.com
+        </a>{' '}
+        con 🧉 y 🦾
+      </footer>
+
       <Toasts />
     </div>
   )
