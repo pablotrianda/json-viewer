@@ -125,6 +125,13 @@ Cubren:
 - Vista dividida: activar, intercambiar paneles y cerrar pestañas sin duplicar archivos.
 - Persistencia: serialización, descarte de datos inválidos y restauración del split.
 
+## CI y seguridad
+
+- GitHub Actions ejecuta `npm ci`, `npm audit --omit=dev`, typecheck, tests y build en cada push a `main` y en cada pull request.
+- Dependabot vigila las dependencias de npm y las GitHub Actions, con alertas y actualizaciones de seguridad activadas.
+- El repositorio es privado. No se commitean `.env`, secretos, `node_modules` ni `dist`.
+- Para reportar una vulnerabilidad, seguí [`SECURITY.md`](SECURITY.md).
+
 ## Build de producción
 
 ```bash

@@ -8,11 +8,9 @@ Only the latest commit on `main` receives security fixes. This is a client-side 
 
 Do not open a public issue with security details.
 
-Use GitHub's private vulnerability reporting:
+Preferred: use GitHub's private vulnerability reporting from the repository's **Security** tab (**Report a vulnerability**). If that option is not available on this private repository, contact the maintainer [@pablotrianda](https://github.com/pablotrianda) through GitHub without posting details publicly.
 
-1. Open the repository's **Security** tab.
-2. Click **Report a vulnerability**.
-3. Include affected version or commit, reproduction steps, impact, and any suggested fix.
+Include affected version or commit, reproduction steps, impact, and any suggested fix.
 
 You can expect an initial response within a few days. This is a small project, so timelines are best effort.
 
