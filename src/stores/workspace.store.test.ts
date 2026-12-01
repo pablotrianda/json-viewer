@@ -164,4 +164,26 @@ describe('workspace tabs', () => {
     state().updateSettings({ jqFilter: true })
     expect(state().settings).toEqual({ viMode: true, jqFilter: true })
   })
+
+  it('saves the tab under a trimmed name and dismisses the welcome', () => {
+    state().saveTab('tab-a', '  api.json  ')
+
+    expect(tabById('tab-a')?.name).toBe('api.json')
+    expect(state().welcomeDismissed).toBe(true)
+    expect(localStorage.getItem('json-viewer.workspace.v1')).toContain('"api.json"')
+  })
+
+  it('keeps the current name when saving without a new one', () => {
+    state().saveTab()
+
+    expect(activeTab().name).toBe('a.json')
+    expect(state().welcomeDismissed).toBe(true)
+  })
+
+  it('dismisses the welcome without touching tabs', () => {
+    state().dismissWelcome()
+
+    expect(state().welcomeDismissed).toBe(true)
+    expect(state().tabs.map((tab) => tab.id)).toEqual(['tab-a', 'tab-b'])
+  })
 })

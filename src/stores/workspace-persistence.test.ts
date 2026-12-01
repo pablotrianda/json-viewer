@@ -15,6 +15,7 @@ describe('workspace persistence', () => {
       activeTabId: 'b',
       splitTabId: 'a',
       settings: { viMode: true, jqFilter: false },
+      welcomeDismissed: true,
     })
     const restored = parseWorkspace(raw)
 
@@ -28,6 +29,7 @@ describe('workspace persistence', () => {
     expect(restored?.activeTabId).toBe('b')
     expect(restored?.splitTabId).toBe('a')
     expect(restored?.settings).toEqual({ viMode: true, jqFilter: false })
+    expect(restored?.welcomeDismissed).toBe(true)
   })
 
   it('ignores invalid data and duplicate ids', () => {
@@ -66,5 +68,6 @@ describe('workspace persistence', () => {
     expect(
       parseWorkspace(JSON.stringify({ ...base, settings: { viMode: 'yes', jqFilter: 1 } }))?.settings,
     ).toEqual({ viMode: false, jqFilter: false })
+    expect(parseWorkspace(JSON.stringify(base))?.welcomeDismissed).toBe(false)
   })
 })

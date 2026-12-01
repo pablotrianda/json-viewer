@@ -101,4 +101,20 @@ describe('EditorPanel', () => {
     expect(writeText).not.toHaveBeenCalled()
     expect(useWorkspace.getState().toasts.at(-1)?.tone).toBe('info')
   })
+
+  it('saves the file with a name and dismisses the welcome', async () => {
+    const user = setupUser()
+    resetWorkspace({ text: '{"a":1}' })
+    render(<Harness />)
+
+    await user.click(screen.getByRole('button', { name: 'Guardar archivo' }))
+    const input = screen.getByLabelText('Nombre del archivo')
+    await user.clear(input)
+    await user.type(input, 'api.json')
+    await user.click(screen.getByRole('button', { name: 'Guardar' }))
+
+    expect(activeTab()?.name).toBe('api.json')
+    expect(useWorkspace.getState().welcomeDismissed).toBe(true)
+    expect(useWorkspace.getState().toasts.at(-1)?.message).toBe('Guardado como api.json')
+  })
 })

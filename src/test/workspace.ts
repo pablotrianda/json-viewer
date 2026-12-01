@@ -25,6 +25,7 @@ export function resetWorkspace(overrides: Partial<WorkspaceTab> = {}): Workspace
     processingTabs: [],
     toasts: [],
     settings: DEFAULT_SETTINGS,
+    welcomeDismissed: false,
   })
   return tab
 }
@@ -41,5 +42,6 @@ export function setWorkspaceTabs(
     processingTabs: [],
     toasts: [],
     settings: DEFAULT_SETTINGS,
+    welcomeDismissed: false,
   })
 }

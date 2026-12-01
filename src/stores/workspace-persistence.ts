@@ -8,6 +8,7 @@ export interface WorkspaceSnapshot {
   activeTabId: string
   splitTabId: string | null
   settings: WorkspaceSettings
+  welcomeDismissed: boolean
 }
 
 const STORAGE_KEY = 'json-viewer.workspace.v1'
@@ -22,13 +23,17 @@ function isJsonPath(value: unknown): value is JsonPath {
 }
 
 export function serializeWorkspace(
-  state: Pick<WorkspaceSnapshot, 'tabs' | 'activeTabId' | 'splitTabId' | 'settings'>,
+  state: Pick<
+    WorkspaceSnapshot,
+    'tabs' | 'activeTabId' | 'splitTabId' | 'settings' | 'welcomeDismissed'
+  >,
 ): string {
   return JSON.stringify({
     tabs: state.tabs.map(({ id, name, text, selectedPath }) => ({ id, name, text, selectedPath })),
     activeTabId: state.activeTabId,
     splitTabId: state.splitTabId,
     settings: state.settings,
+    welcomeDismissed: state.welcomeDismissed,
   })
 }
 
@@ -41,6 +46,7 @@ export function parseWorkspace(raw: string | null): WorkspaceSnapshot | null {
       activeTabId?: unknown
       splitTabId?: unknown
       settings?: unknown
+      welcomeDismissed?: unknown
     }
     if (!Array.isArray(data.tabs)) return null
 
@@ -78,7 +84,13 @@ export function parseWorkspace(raw: string | null): WorkspaceSnapshot | null {
         ? data.splitTabId
         : null
 
-    return { tabs, activeTabId, splitTabId, settings: parseSettings(data.settings) }
+    return {
+      tabs,
+      activeTabId,
+      splitTabId,
+      settings: parseSettings(data.settings),
+      welcomeDismissed: data.welcomeDismissed === true,
+    }
   } catch {
     return null
   }

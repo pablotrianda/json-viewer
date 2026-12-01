@@ -27,6 +27,7 @@ interface WorkspaceState {
   processingTabs: string[]
   toasts: Toast[]
   settings: WorkspaceSettings
+  welcomeDismissed: boolean
   setText: (text: string, tabId?: string) => void
   setDocument: (document: ParseResult, tabId?: string) => void
   setProcessing: (tabId: string, isProcessing: boolean) => void
@@ -41,6 +42,8 @@ interface WorkspaceState {
   toggleSplit: () => void
   setSplitTab: (id: string) => void
   updateSettings: (patch: Partial<WorkspaceSettings>) => void
+  saveTab: (tabId?: string, name?: string) => void
+  dismissWelcome: () => void
 }
 
 let nextToastId = 0
@@ -83,6 +86,7 @@ const initialTabs = restored?.tabs ?? [makeTab('documento.json')]
 const initialActiveId = restored?.activeTabId ?? initialTabs[0]!.id
 const initialSplitId = restored?.splitTabId ?? null
 const initialSettings = restored?.settings ?? DEFAULT_SETTINGS
+const initialWelcomeDismissed = restored?.welcomeDismissed ?? false
 
 export const useWorkspace = create<WorkspaceState>((set, get) => ({
   tabs: initialTabs,
@@ -91,6 +95,7 @@ export const useWorkspace = create<WorkspaceState>((set, get) => ({
   processingTabs: [],
   toasts: [],
   settings: initialSettings,
+  welcomeDismissed: initialWelcomeDismissed,
 
   setText: (text, tabId) =>
     set((state) => ({
@@ -231,6 +236,26 @@ export const useWorkspace = create<WorkspaceState>((set, get) => ({
 
   updateSettings: (patch) =>
     set((state) => ({ settings: { ...state.settings, ...patch } })),
+
+  saveTab: (tabId, name) => {
+    const state = get()
+    const id = tabId ?? state.activeTabId
+    const tab = state.tabs.find((item) => item.id === id)
+    if (!tab) return
+
+    const trimmed = name?.trim().slice(0, 60)
+    set({
+      tabs: updateTab(state.tabs, id, trimmed ? { name: trimmed } : {}),
+      welcomeDismissed: true,
+    })
+    saveNow()
+  },
+
+  dismissWelcome: () => {
+    if (get().welcomeDismissed) return
+    set({ welcomeDismissed: true })
+    saveNow()
+  },
 }))
 
 const FALLBACK_TAB: WorkspaceTab = {
@@ -255,6 +280,7 @@ let lastSaved = serializeWorkspace({
   activeTabId: initialActiveId,
   splitTabId: initialSplitId,
   settings: initialSettings,
+  welcomeDismissed: initialWelcomeDismissed,
 })
 
 function saveNow(): void {

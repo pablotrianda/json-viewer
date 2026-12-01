@@ -3,6 +3,7 @@ import { Header } from '../components/layout/Header'
 import { TabBar } from '../components/layout/TabBar'
 import { WorkspacePane } from '../components/layout/WorkspacePane'
 import { Toasts } from '../components/common/Toasts'
+import { WelcomeDialog } from '../components/onboarding/WelcomeDialog'
 import { TreePanel } from '../components/tree-view/TreePanel'
 import { useJsonActions } from '../hooks/use-json-actions'
 import { useJsonDocument } from '../hooks/use-json-document'
@@ -14,6 +15,7 @@ export default function App() {
   const actions = useJsonActions()
   const activeTabId = useWorkspace((state) => state.activeTabId)
   const splitTabId = useWorkspace((state) => state.splitTabId)
+  const welcomeDismissed = useWorkspace((state) => state.welcomeDismissed)
   const year = new Date().getFullYear()
 
   useKeyboardShortcuts({ format: actions.format, clear: actions.clear })
@@ -57,6 +59,8 @@ export default function App() {
       </footer>
 
       <Toasts />
+
+      {!welcomeDismissed && <WelcomeDialog />}
     </div>
   )
 }
