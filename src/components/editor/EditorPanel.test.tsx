@@ -12,6 +12,11 @@ vi.mock('./JsonEditor', () => ({
   JsonEditor: () => <div data-testid="json-editor" />,
 }))
 
+vi.mock('../../features/download/download-file', () => ({
+  downloadTextFile: vi.fn(),
+  withJsonExtension: (name: string) => (/\.json$/i.test(name) ? name : `${name}.json`),
+}))
+
 function Harness() {
   const actions = useJsonActions()
   return <EditorPanel actions={actions} />
@@ -116,5 +121,17 @@ describe('EditorPanel', () => {
     expect(activeTab()?.name).toBe('api.json')
     expect(useWorkspace.getState().welcomeDismissed).toBe(true)
     expect(useWorkspace.getState().toasts.at(-1)?.message).toBe('Guardado como api.json')
+  })
+
+  it('downloads the file with a json extension', async () => {
+    const user = setupUser()
+    resetWorkspace({ text: '{"a":1}', name: 'api' })
+    render(<Harness />)
+
+    await user.click(screen.getByRole('button', { name: 'Guardar archivo' }))
+    await user.click(screen.getByRole('button', { name: 'Descargar' }))
+
+    expect(useWorkspace.getState().toasts.at(-1)?.message).toBe('Descargado como api.json')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 })

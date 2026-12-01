@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { downloadTextFile, withJsonExtension } from '../../features/download/download-file'
 import { useTab } from '../../hooks/use-active-tab'
 import type { JsonActions } from '../../hooks/use-json-actions'
 import { useWorkspace } from '../../stores/workspace.store'
@@ -30,6 +31,13 @@ export function EditorPanel({ actions, tabId, className }: EditorPanelProps) {
     setSaveOpen(false)
   }
 
+  const handleDownload = (name: string) => {
+    const filename = withJsonExtension(name)
+    downloadTextFile(filename, tab.text)
+    notify(`Descargado como ${filename}`, 'success')
+    setSaveOpen(false)
+  }
+
   return (
     <section
       aria-label="Editor de JSON"
@@ -40,7 +48,14 @@ export function EditorPanel({ actions, tabId, className }: EditorPanelProps) {
         <JsonEditor key={tab.id} value={tab.text} onChange={onChange} viMode={viMode} />
       </div>
       <EditorStatusBar document={tab.document} isProcessing={isProcessing} text={tab.text} viMode={viMode} />
-      {saveOpen && <SaveDialog initialName={tab.name} onSave={handleSave} onClose={() => setSaveOpen(false)} />}
+      {saveOpen && (
+        <SaveDialog
+          initialName={tab.name}
+          onSave={handleSave}
+          onDownload={handleDownload}
+          onClose={() => setSaveOpen(false)}
+        />
+      )}
     </section>
   )
 }

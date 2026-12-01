@@ -34,7 +34,7 @@ export function EditorToolbar({ actions, onSave }: EditorToolbarProps) {
         icon={<Save size={14} />}
         onClick={onSave}
         aria-label="Guardar archivo"
-        title="Guardar archivo en el navegador"
+        title="Guardar o descargar archivo"
       >
         <span className="hidden sm:inline">Guardar</span>
       </Button>
