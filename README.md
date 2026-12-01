@@ -23,7 +23,7 @@ Todo el procesamiento ocurre en el cliente: no hay backend, autenticación, base
 - Filtro jq opcional en el árbol, apagado por defecto, con un subconjunto del lenguaje evaluado en el navegador.
 - Configuración desde el engranaje del encabezado; las dos opciones se guardan con el espacio de trabajo.
 - Bienvenida con instrucciones y enlace a ptrianda.com; se oculta para siempre al guardar un archivo o con “No volver a mostrar”.
-- Guardado explícito por pestaña: pide el nombre del archivo y lo persiste en `localStorage`.
+- Guardado explícito por pestaña: pide el nombre del archivo y lo persiste en `localStorage`; desde el mismo diálogo se descarga como `<nombre>.json`.
 - Interfaz con la paleta Catppuccin Mocha.
 
 ## Stack
