@@ -10,7 +10,12 @@ describe('workspace persistence', () => {
       makeTestTab({ id: 'b', name: 'b.json', text: '[1,2]' }),
     ]
 
-    const raw = serializeWorkspace({ tabs, activeTabId: 'b', splitTabId: 'a' })
+    const raw = serializeWorkspace({
+      tabs,
+      activeTabId: 'b',
+      splitTabId: 'a',
+      settings: { viMode: true, jqFilter: false },
+    })
     const restored = parseWorkspace(raw)
 
     expect(raw).not.toContain('document')
@@ -22,6 +27,7 @@ describe('workspace persistence', () => {
     expect(restored?.tabs[0]?.selectedPath).toEqual(['a'])
     expect(restored?.activeTabId).toBe('b')
     expect(restored?.splitTabId).toBe('a')
+    expect(restored?.settings).toEqual({ viMode: true, jqFilter: false })
   })
 
   it('ignores invalid data and duplicate ids', () => {
@@ -47,5 +53,18 @@ describe('workspace persistence', () => {
     })
 
     expect(parseWorkspace(raw)?.splitTabId).toBeNull()
+  })
+
+  it('restores settings and falls back to defaults when they are missing or invalid', () => {
+    const base = { tabs: [{ id: 'a', name: 'a.json', text: '' }], activeTabId: 'a', splitTabId: null }
+
+    expect(parseWorkspace(JSON.stringify({ ...base, settings: { viMode: true, jqFilter: true } }))?.settings).toEqual({
+      viMode: true,
+      jqFilter: true,
+    })
+    expect(parseWorkspace(JSON.stringify(base))?.settings).toEqual({ viMode: false, jqFilter: false })
+    expect(
+      parseWorkspace(JSON.stringify({ ...base, settings: { viMode: 'yes', jqFilter: 1 } }))?.settings,
+    ).toEqual({ viMode: false, jqFilter: false })
   })
 })

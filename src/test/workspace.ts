@@ -1,5 +1,6 @@
 import { EMPTY_DOCUMENT } from '../features/json-parser/parse-json'
 import { useWorkspace, type WorkspaceTab } from '../stores/workspace.store'
+import { DEFAULT_SETTINGS } from '../stores/workspace-settings'
 
 let testTabId = 0
 
@@ -23,6 +24,7 @@ export function resetWorkspace(overrides: Partial<WorkspaceTab> = {}): Workspace
     splitTabId: null,
     processingTabs: [],
     toasts: [],
+    settings: DEFAULT_SETTINGS,
   })
   return tab
 }
@@ -38,5 +40,6 @@ export function setWorkspaceTabs(
     splitTabId,
     processingTabs: [],
     toasts: [],
+    settings: DEFAULT_SETTINGS,
   })
 }

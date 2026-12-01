@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { EMPTY_DOCUMENT, type ParseResult } from '../features/json-parser/parse-json'
 import type { JsonPath } from '../types/json'
 import { readWorkspace, serializeWorkspace, writeWorkspace } from './workspace-persistence'
+import { DEFAULT_SETTINGS, type WorkspaceSettings } from './workspace-settings'
 
 export type ToastTone = 'success' | 'error' | 'info'
 
@@ -25,6 +26,7 @@ interface WorkspaceState {
   splitTabId: string | null
   processingTabs: string[]
   toasts: Toast[]
+  settings: WorkspaceSettings
   setText: (text: string, tabId?: string) => void
   setDocument: (document: ParseResult, tabId?: string) => void
   setProcessing: (tabId: string, isProcessing: boolean) => void
@@ -38,6 +40,7 @@ interface WorkspaceState {
   renameTab: (id: string, name: string) => void
   toggleSplit: () => void
   setSplitTab: (id: string) => void
+  updateSettings: (patch: Partial<WorkspaceSettings>) => void
 }
 
 let nextToastId = 0
@@ -79,6 +82,7 @@ const restored = readWorkspace()
 const initialTabs = restored?.tabs ?? [makeTab('documento.json')]
 const initialActiveId = restored?.activeTabId ?? initialTabs[0]!.id
 const initialSplitId = restored?.splitTabId ?? null
+const initialSettings = restored?.settings ?? DEFAULT_SETTINGS
 
 export const useWorkspace = create<WorkspaceState>((set, get) => ({
   tabs: initialTabs,
@@ -86,6 +90,7 @@ export const useWorkspace = create<WorkspaceState>((set, get) => ({
   splitTabId: initialSplitId,
   processingTabs: [],
   toasts: [],
+  settings: initialSettings,
 
   setText: (text, tabId) =>
     set((state) => ({
@@ -223,6 +228,9 @@ export const useWorkspace = create<WorkspaceState>((set, get) => ({
 
     set({ splitTabId: id })
   },
+
+  updateSettings: (patch) =>
+    set((state) => ({ settings: { ...state.settings, ...patch } })),
 }))
 
 const FALLBACK_TAB: WorkspaceTab = {
@@ -246,6 +254,7 @@ let lastSaved = serializeWorkspace({
   tabs: initialTabs,
   activeTabId: initialActiveId,
   splitTabId: initialSplitId,
+  settings: initialSettings,
 })
 
 function saveNow(): void {

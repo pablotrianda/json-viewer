@@ -6,6 +6,7 @@ interface EditorStatusBarProps {
   document: ParseResult
   isProcessing: boolean
   text: string
+  viMode?: boolean
 }
 
 type StatusKey = 'valid' | 'invalid' | 'empty' | 'processing'
@@ -17,7 +18,7 @@ const STATUS: Record<StatusKey, { label: string; dot: string; text: string }> = 
   processing: { label: 'Procesando…', dot: 'animate-pulse bg-yellow', text: 'text-yellow' },
 }
 
-export function EditorStatusBar({ document, isProcessing, text }: EditorStatusBarProps) {
+export function EditorStatusBar({ document, isProcessing, text, viMode = false }: EditorStatusBarProps) {
   const status = STATUS[isProcessing ? 'processing' : document.status]
 
   const metrics = useMemo(() => {
@@ -32,7 +33,12 @@ export function EditorStatusBar({ document, isProcessing, text }: EditorStatusBa
         <span className={cn('h-1.5 w-1.5 rounded-full', status.dot)} aria-hidden="true" />
         {status.label}
       </span>
-      <span className="truncate font-mono text-overlay1">{metrics}</span>
+      <span className="flex min-w-0 items-center gap-2">
+        {viMode && (
+          <span className="rounded bg-surface0 px-1 font-mono text-[9px] tracking-wide text-mauve uppercase">vi</span>
+        )}
+        <span className="truncate font-mono text-overlay1">{metrics}</span>
+      </span>
     </div>
   )
 }

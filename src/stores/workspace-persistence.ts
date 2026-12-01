@@ -1,11 +1,13 @@
 import { EMPTY_DOCUMENT } from '../features/json-parser/parse-json'
 import type { JsonPath } from '../types/json'
 import type { WorkspaceTab } from './workspace.store'
+import { parseSettings, type WorkspaceSettings } from './workspace-settings'
 
 export interface WorkspaceSnapshot {
   tabs: WorkspaceTab[]
   activeTabId: string
   splitTabId: string | null
+  settings: WorkspaceSettings
 }
 
 const STORAGE_KEY = 'json-viewer.workspace.v1'
@@ -20,12 +22,13 @@ function isJsonPath(value: unknown): value is JsonPath {
 }
 
 export function serializeWorkspace(
-  state: Pick<WorkspaceSnapshot, 'tabs' | 'activeTabId' | 'splitTabId'>,
+  state: Pick<WorkspaceSnapshot, 'tabs' | 'activeTabId' | 'splitTabId' | 'settings'>,
 ): string {
   return JSON.stringify({
     tabs: state.tabs.map(({ id, name, text, selectedPath }) => ({ id, name, text, selectedPath })),
     activeTabId: state.activeTabId,
     splitTabId: state.splitTabId,
+    settings: state.settings,
   })
 }
 
@@ -33,7 +36,12 @@ export function parseWorkspace(raw: string | null): WorkspaceSnapshot | null {
   if (!raw) return null
 
   try {
-    const data = JSON.parse(raw) as { tabs?: unknown; activeTabId?: unknown; splitTabId?: unknown }
+    const data = JSON.parse(raw) as {
+      tabs?: unknown
+      activeTabId?: unknown
+      splitTabId?: unknown
+      settings?: unknown
+    }
     if (!Array.isArray(data.tabs)) return null
 
     const tabs: WorkspaceTab[] = []
@@ -70,7 +78,7 @@ export function parseWorkspace(raw: string | null): WorkspaceSnapshot | null {
         ? data.splitTabId
         : null
 
-    return { tabs, activeTabId, splitTabId }
+    return { tabs, activeTabId, splitTabId, settings: parseSettings(data.settings) }
   } catch {
     return null
   }

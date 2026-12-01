@@ -16,6 +16,7 @@ interface EditorPanelProps {
 export function EditorPanel({ actions, tabId, className }: EditorPanelProps) {
   const tab = useTab(tabId)
   const isProcessing = useWorkspace((state) => state.processingTabs.includes(tab.id))
+  const viMode = useWorkspace((state) => state.settings.viMode)
   const setText = useWorkspace((state) => state.setText)
   const onChange = useCallback((text: string) => setText(text, tab.id), [setText, tab.id])
 
@@ -26,9 +27,9 @@ export function EditorPanel({ actions, tabId, className }: EditorPanelProps) {
     >
       <EditorToolbar actions={actions} />
       <div className="relative min-h-0 flex-1 overflow-hidden">
-        <JsonEditor key={tab.id} value={tab.text} onChange={onChange} />
+        <JsonEditor key={tab.id} value={tab.text} onChange={onChange} viMode={viMode} />
       </div>
-      <EditorStatusBar document={tab.document} isProcessing={isProcessing} text={tab.text} />
+      <EditorStatusBar document={tab.document} isProcessing={isProcessing} text={tab.text} viMode={viMode} />
     </section>
   )
 }

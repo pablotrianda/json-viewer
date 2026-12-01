@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { JsonValue } from '../../types/json'
+import { useWorkspace } from '../../stores/workspace.store'
 import { resetWorkspace } from '../../test/workspace'
 import { TreePanel } from './TreePanel'
 
@@ -119,5 +120,35 @@ describe('TreePanel', () => {
     render(<TreePanel onLoadExample={vi.fn()} />)
 
     expect(screen.getByText('null', { selector: '[data-type="null"]' })).toBeInTheDocument()
+  })
+
+  it('filters the tree with jq when the setting is enabled', async () => {
+    const user = setupUser()
+    useWorkspace.getState().updateSettings({ jqFilter: true })
+    render(<TreePanel onLoadExample={vi.fn()} />)
+
+    await user.type(screen.getByLabelText('Filtro jq'), '.address.city')
+
+    await waitFor(
+      () => {
+        expect(screen.getByText('"Cipolletti"')).toBeInTheDocument()
+        expect(screen.queryByText('users')).not.toBeInTheDocument()
+      },
+      { timeout: 5000 },
+    )
+    expect(screen.getByText('resultado')).toBeInTheDocument()
+    expect(screen.queryByText('34', { selector: '[data-type="number"]' })).not.toBeInTheDocument()
+  })
+
+  it('shows an error when the jq filter is invalid', async () => {
+    const user = setupUser()
+    useWorkspace.getState().updateSettings({ jqFilter: true })
+    render(<TreePanel onLoadExample={vi.fn()} />)
+
+    await user.type(screen.getByLabelText('Filtro jq'), 'garbage(')
+
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Sintaxis jq inválida'), {
+      timeout: 5000,
+    })
   })
 })

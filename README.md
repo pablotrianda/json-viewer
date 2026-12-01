@@ -19,6 +19,9 @@ Todo el procesamiento ocurre en el cliente: no hay backend, autenticación, base
 - Pestañas con creación, selección, renombrado y cierre; cada una conserva su contenido y selección.
 - Vista dividida en dos columnas: dos archivos con editor y árbol propios en la misma pantalla.
 - Persistencia automática en `localStorage`: los documentos, nombres y la vista dividida sobreviven a recargas.
+- Modo vi opcional para el editor (`h`, `j`, `k`, `l`, `dd`, `ciw`), apagado por defecto.
+- Filtro jq opcional en el árbol, apagado por defecto, con un subconjunto del lenguaje evaluado en el navegador.
+- Configuración desde el engranaje del encabezado; las dos opciones se guardan con el espacio de trabajo.
 - Interfaz con la paleta Catppuccin Mocha.
 
 ## Stack
@@ -30,6 +33,8 @@ Todo el procesamiento ocurre en el cliente: no hay backend, autenticación, base
 | Vite | 8 |
 | Tailwind CSS | 4 |
 | CodeMirror | 6 |
+| CodeMirror Vim | 6 |
+| micro-jq | 2 |
 | Zustand | 5 |
 | Lucide React | 1 |
 | Vitest + Testing Library | 5 / 16 |

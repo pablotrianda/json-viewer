@@ -154,4 +154,14 @@ describe('workspace tabs', () => {
     expect(state().activeTabId).toBe('tab-b')
     expect(state().splitTabId).toBeNull()
   })
+
+  it('updates settings without touching the tabs', () => {
+    state().updateSettings({ viMode: true })
+
+    expect(state().settings).toEqual({ viMode: true, jqFilter: false })
+    expect(state().tabs.map((tab) => tab.id)).toEqual(['tab-a', 'tab-b'])
+
+    state().updateSettings({ jqFilter: true })
+    expect(state().settings).toEqual({ viMode: true, jqFilter: true })
+  })
 })

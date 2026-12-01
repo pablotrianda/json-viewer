@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ChevronsDownUp, ChevronsUpDown, Copy, ListTree } from 'lucide-react'
+import { applyJqFilter, type JqFilterResult } from '../../features/jq-filter/filter-json'
 import { useCopyToClipboard } from '../../hooks/use-copy-to-clipboard'
 import { useTab } from '../../hooks/use-active-tab'
 import { useWorkspace } from '../../stores/workspace.store'
@@ -7,7 +8,7 @@ import { cn } from '../../utils/cn'
 import { getAtPath, isJsonContainer, serializeValue } from '../../utils/json-value'
 import { formatPath, pathToId } from '../../utils/json-path'
 import { EXPAND_ALL_LIMIT, allContainerIds, defaultExpandedIds } from '../../utils/tree-expansion'
-import type { JsonValue } from '../../types/json'
+import type { JsonPath, JsonValue } from '../../types/json'
 import { EmptyState } from '../common/EmptyState'
 import { ErrorCard } from '../common/ErrorCard'
 import { IconButton } from '../common/IconButton'
@@ -19,11 +20,14 @@ interface TreePanelProps {
   className?: string
 }
 
+const FILTER_DELAY_MS = 250
+
 export function TreePanel({ onLoadExample, tabId, className }: TreePanelProps) {
   const tab = useTab(tabId)
   const parseResult = tab.document
   const isProcessing = useWorkspace((state) => state.processingTabs.includes(tab.id))
   const selectedPath = tab.selectedPath
+  const jqEnabled = useWorkspace((state) => state.settings.jqFilter)
   const select = useWorkspace((state) => state.select)
   const notify = useWorkspace((state) => state.notify)
   const { copy } = useCopyToClipboard()
@@ -33,6 +37,10 @@ export function TreePanel({ onLoadExample, tabId, className }: TreePanelProps) {
   const [expanded, setExpanded] = useState<Set<string>>(() =>
     value === undefined ? new Set<string>() : defaultExpandedIds(value),
   )
+  const [filterText, setFilterText] = useState('')
+  const [filterResult, setFilterResult] = useState<JqFilterResult>({ status: 'idle' })
+  const [filterExpanded, setFilterExpanded] = useState<Set<string>>(new Set())
+  const [filterSelected, setFilterSelected] = useState<JsonPath | null>(null)
 
   useEffect(() => {
     if (value === undefined) return
@@ -56,6 +64,31 @@ export function TreePanel({ onLoadExample, tabId, className }: TreePanelProps) {
     }
   }, [selectedPath, value, select, tab.id])
 
+  const filterActive = jqEnabled && value !== undefined && filterText.trim() !== ''
+  const filteredValue = filterResult.status === 'ok' ? filterResult.value : undefined
+
+  useEffect(() => {
+    if (!jqEnabled || value === undefined || filterText.trim() === '') {
+      setFilterResult({ status: 'idle' })
+      return
+    }
+
+    let cancelled = false
+    const timer = window.setTimeout(() => {
+      void applyJqFilter(value, filterText).then((result) => {
+        if (cancelled) return
+        setFilterResult(result)
+        setFilterSelected(null)
+        setFilterExpanded(result.status === 'ok' ? defaultExpandedIds(result.value) : new Set())
+      })
+    }, FILTER_DELAY_MS)
+
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+    }
+  }, [jqEnabled, value, filterText])
+
   const toggle = useCallback((id: string) => {
     setExpanded((previous) => {
       const next = new Set(previous)
@@ -65,19 +98,36 @@ export function TreePanel({ onLoadExample, tabId, className }: TreePanelProps) {
     })
   }, [])
 
-  const collapseAll = useCallback(() => setExpanded(new Set<string>()), [])
+  const toggleFilter = useCallback((id: string) => {
+    setFilterExpanded((previous) => {
+      const next = new Set(previous)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }, [])
+
+  const displayValue = filterActive ? filteredValue : value
+  const displayExpanded = filterActive ? filterExpanded : expanded
+  const displaySelected = filterActive ? filterSelected : selectedPath
+
+  const collapseAll = useCallback(() => {
+    if (filterActive) setFilterExpanded(new Set())
+    else setExpanded(new Set())
+  }, [filterActive])
 
   const expandAll = useCallback(() => {
-    if (value === undefined) return
-    const { ids, truncated } = allContainerIds(value)
-    setExpanded(ids)
+    if (displayValue === undefined) return
+    const { ids, truncated } = allContainerIds(displayValue)
+    if (filterActive) setFilterExpanded(ids)
+    else setExpanded(ids)
     if (truncated) {
       notify(
         `Expansión limitada a ${EXPAND_ALL_LIMIT.toLocaleString('es-AR')} nodos para mantener el rendimiento`,
         'info',
       )
     }
-  }, [value, notify])
+  }, [displayValue, filterActive, notify])
 
   const copyNode = useCallback(
     (node: JsonValue) => {
@@ -86,9 +136,12 @@ export function TreePanel({ onLoadExample, tabId, className }: TreePanelProps) {
     [copy],
   )
 
-  const selectedValue = selectedPath !== null && value !== undefined ? getAtPath(value, selectedPath) : undefined
-  const pathLabel = selectedPath !== null && selectedValue !== undefined ? formatPath(selectedPath) : null
-  const selectedId = selectedPath === null ? null : pathToId(selectedPath)
+  const displaySelectedValue =
+    displaySelected !== null && displayValue !== undefined ? getAtPath(displayValue, displaySelected) : undefined
+  const pathLabel = displaySelected !== null && displaySelectedValue !== undefined ? formatPath(displaySelected) : null
+  const selectedId = displaySelected === null ? null : pathToId(displaySelected)
+  const filterError = filterActive && filterResult.status === 'invalid' ? filterResult.error : null
+  const filterEmpty = filterActive && filterResult.status === 'empty'
 
   return (
     <section
@@ -113,8 +166,34 @@ export function TreePanel({ onLoadExample, tabId, className }: TreePanelProps) {
         )}
       </div>
 
+      {jqEnabled && value !== undefined && (
+        <div className="flex h-9 shrink-0 items-center gap-2 border-b border-surface0 bg-crust/40 px-3">
+          <label htmlFor={`jq-filter-${tab.id}`} className="shrink-0 font-mono text-[10px] tracking-wide text-mauve">
+            jq
+          </label>
+          <input
+            id={`jq-filter-${tab.id}`}
+            value={filterText}
+            onChange={(event) => setFilterText(event.target.value)}
+            placeholder=".items[] | select(.active)"
+            spellCheck={false}
+            autoComplete="off"
+            aria-label="Filtro jq"
+            className="h-6 min-w-0 flex-1 rounded border border-surface1/70 bg-surface0 px-1.5 font-mono text-[11px] text-text placeholder:text-overlay0 focus-visible:ring-1 focus-visible:ring-mauve/60 focus-visible:outline-none"
+          />
+        </div>
+      )}
+
+      {filterError && (
+        <p role="alert" className="border-b border-surface0 px-3 py-1 font-mono text-[10px] text-red">
+          {filterError}
+        </p>
+      )}
+
       <div className="flex h-8 shrink-0 items-center gap-2 border-b border-surface0 bg-crust/40 px-3">
-        <span className="shrink-0 font-mono text-[10px] tracking-wide text-overlay1 uppercase">ruta</span>
+        <span className="shrink-0 font-mono text-[10px] tracking-wide text-overlay1 uppercase">
+          {filterActive ? 'resultado' : 'ruta'}
+        </span>
         <code
           title={pathLabel ?? undefined}
           className="min-w-0 flex-1 overflow-x-auto font-mono text-[11px] whitespace-nowrap text-subtext"
@@ -132,13 +211,19 @@ export function TreePanel({ onLoadExample, tabId, className }: TreePanelProps) {
         <div className="h-full overflow-auto">
           {parseResult.status === 'empty' && <EmptyState onLoadExample={onLoadExample} />}
           {parseResult.status === 'invalid' && <ErrorCard error={parseResult.error} />}
-          {parseResult.status === 'valid' && (
+          {parseResult.status === 'valid' && filterEmpty && (
+            <p className="px-3 py-3 font-mono text-[11px] text-overlay1">El filtro no devolvió resultados.</p>
+          )}
+          {parseResult.status === 'valid' && filterActive && displayValue === undefined && !filterError && !filterEmpty && (
+            <p className="px-3 py-3 font-mono text-[11px] text-overlay1">Aplicando filtro…</p>
+          )}
+          {parseResult.status === 'valid' && displayValue !== undefined && !filterError && !filterEmpty && (
             <JsonTree
-              value={parseResult.value}
-              expanded={expanded}
+              value={displayValue}
+              expanded={displayExpanded}
               selectedId={selectedId}
-              onToggle={toggle}
-              onSelect={(path) => select(path, tab.id)}
+              onToggle={filterActive ? toggleFilter : toggle}
+              onSelect={filterActive ? setFilterSelected : (path) => select(path, tab.id)}
               onCopy={copyNode}
             />
           )}

@@ -1,19 +1,22 @@
 import { useEffect, useRef } from 'react'
 import { basicSetup } from 'codemirror'
 import { json } from '@codemirror/lang-json'
-import { EditorState } from '@codemirror/state'
+import { Compartment, EditorState } from '@codemirror/state'
 import { EditorView, placeholder } from '@codemirror/view'
+import { vim } from '@replit/codemirror-vim'
 import { catppuccinEditor } from './editor-theme'
 
 interface JsonEditorProps {
   value: string
   onChange: (value: string) => void
+  viMode?: boolean
 }
 
-export function JsonEditor({ value, onChange }: JsonEditorProps) {
+export function JsonEditor({ value, onChange, viMode = false }: JsonEditorProps) {
   const hostRef = useRef<HTMLDivElement>(null)
   const viewRef = useRef<EditorView | null>(null)
   const onChangeRef = useRef(onChange)
+  const vimCompartment = useRef(new Compartment())
 
   onChangeRef.current = onChange
 
@@ -28,6 +31,7 @@ export function JsonEditor({ value, onChange }: JsonEditorProps) {
           basicSetup,
           json(),
           catppuccinEditor,
+          vimCompartment.current.of(viMode ? vim() : []),
           EditorView.lineWrapping,
           placeholder('Pega tu JSON aquí…'),
           EditorView.contentAttributes.of({
@@ -51,6 +55,12 @@ export function JsonEditor({ value, onChange }: JsonEditorProps) {
     // The editor is created once; props are kept fresh through refs.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  useEffect(() => {
+    const view = viewRef.current
+    if (!view) return
+    view.dispatch({ effects: vimCompartment.current.reconfigure(viMode ? vim() : []) })
+  }, [viMode])
 
   useEffect(() => {
     const view = viewRef.current
