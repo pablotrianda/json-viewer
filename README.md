@@ -100,7 +100,7 @@ La lógica pura (parseo, formateo, serialización, expansión y copiado) está s
 - **Pestañas**: cada pestaña guarda su texto, resultado del parser y nodo seleccionado. El árbol se reinicia al cambiar de archivo.
 - **Vista dividida**: dos columnas independientes, cada una con selector de archivo, editor y árbol. En pantallas pequeñas se muestra un solo panel.
 - **Persistencia**: `localStorage` guarda pestañas, nombres, selección y estado del split con un debounce de 250 ms. El resultado del parser se recalcula al cargar, no se persiste. El contenido queda sin cifrar en el navegador: no uses la app con datos sensibles en equipos compartidos.
-- **Privacidad**: sin `fetch`, sin fuentes externas y sin telemetría. La CSP de Nginx solo permite recursos del propio origen. Los datos guardados quedan en el navegador.
+- **Privacidad**: sin `fetch` para procesar el JSON y sin fuentes externas. Vercel Analytics mide visitas agregadas sin cookies ni datos del documento; la CSP de Nginx solo permite recursos del propio origen. Los datos guardados quedan en el navegador.
 
 ### Atajos
 

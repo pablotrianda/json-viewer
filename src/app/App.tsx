@@ -1,3 +1,4 @@
+import { Analytics } from '@vercel/analytics/react'
 import { EditorPanel } from '../components/editor/EditorPanel'
 import { Header } from '../components/layout/Header'
 import { TabBar } from '../components/layout/TabBar'
@@ -61,6 +62,8 @@ export default function App() {
       <Toasts />
 
       {!welcomeDismissed && <WelcomeDialog />}
+
+      <Analytics />
     </div>
   )
 }

@@ -19,6 +19,7 @@
     "@lezer/highlight": "^1.2.5",
     "@lezer/json": "^1.0.3",
     "@replit/codemirror-vim": "^6.4.0",
+    "@vercel/analytics": "^2.0.1",
     "codemirror": "^6.0.2",
     "lucide-react": "^1.84.0",
     "react": "^19.3.1",
